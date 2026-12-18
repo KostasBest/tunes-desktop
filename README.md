@@ -16,6 +16,15 @@ Fast, lightweight, with media keys, a tray icon and everything you expect from a
 
 ---
 
+**Remember iTunes on Windows?** If you've ever used it, you know the feeling: you just wanted to
+play one song, and somehow ended up watching a progress bar think about its life choices.
+We love music too much for that.
+
+**Tunes** is the opposite: a small, fast window for Apple Music. Press play. That's it.
+No time machine back to 2009 required.
+
+---
+
 Tunes shows Apple's official web player (music.apple.com) in its own app window and adds what
 a browser tab can't: media keys, the Windows media overlay, taskbar buttons, a tray icon, a
 sleep timer and noticeably smoother page changes.
