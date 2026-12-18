@@ -34,9 +34,6 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Install Tauri CLI
-        run: cargo install tauri-cli --version "^2" --locked
-
       - name: Build installer (without local paths in the binary)
         run: powershell -ExecutionPolicy Bypass -File tools/build-release.ps1
 

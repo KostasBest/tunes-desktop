@@ -4,7 +4,8 @@
 
 - Windows 10/11, [Rust](https://rustup.rs) (stable)
 - Node.js 22+ (only for the smoke test)
-- For the installer, once: `cargo install tauri-cli --version "^2" --locked`
+- For the installer: nothing extra. `tools/build-release.ps1` uses `cargo tauri` if installed,
+  otherwise the prebuilt Tauri CLI from npm.
 
 ## Build and run
 

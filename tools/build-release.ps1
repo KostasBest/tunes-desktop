@@ -18,7 +18,13 @@ $flags = @(
 # CARGO_ENCODED_RUSTFLAGS (separator 0x1F) instead of RUSTFLAGS: paths may contain spaces.
 $env:CARGO_ENCODED_RUSTFLAGS = ($flags -join [char]0x1f)
 
-cargo tauri build
+# Use an installed Tauri CLI if there is one, otherwise the prebuilt one from npm
+# (seconds instead of compiling tauri-cli from source, which takes 20+ minutes in CI).
+if (Get-Command cargo-tauri -ErrorAction SilentlyContinue) {
+  cargo tauri build
+} else {
+  npx --yes "@tauri-apps/cli@^2" build
+}
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 # Safety net: fail if the user name still shows up in the binary.
