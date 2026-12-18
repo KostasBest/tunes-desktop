@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Tunes title bar</title>
+<style>
+  :root {
+    --bg: #1f1f1f;          /* like Apple's content area */
+    --side: rgb(35, 35, 36); /* like Apple's sidebar (rgba(38,38,40,.6) on #1f1f1f) */
+    --side-w: 260px;        /* width of Apple's sidebar */
+    --line: rgba(255, 255, 255, 0.05); /* like Apple's sidebar border */
+    --text: rgba(255, 255, 255, 0.92);
+    --muted: rgba(255, 255, 255, 0.55);
+    --hover: rgba(255, 255, 255, 0.08);
+    --accent: #ff5e62;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+    font: 13px/1 -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none; cursor: default; }
+
+  header { display: flex; align-items: stretch; height: 100%; }
+
+  /* Left part: extends Apple's sidebar upwards */
+  .left { width: var(--side-w); flex: none; display: flex; align-items: center; gap: 6px;
+    padding: 0 10px 0 16px; background: var(--side); border-right: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: .2px;
+    flex: 1; min-width: 0; }
+  .brand svg { flex: none; }
+
+  .main { flex: 1; min-width: 0; display: flex; align-items: center; padding-left: 8px;
+    border-bottom: 1px solid transparent; }
+  .spacer { flex: 1; align-self: stretch; }
+
+  /* Round buttons (back/forward, timer, pin) */
+  .btn { width: 28px; height: 28px; border: 0; border-radius: 7px; background: none; color: var(--muted);
+    display: grid; place-items: center; transition: background .12s, color .12s; }
+  .btn:hover { background: var(--hover); color: var(--text); }
+  .btn:active { transform: scale(.94); }
+  .btn.on { color: var(--accent); }
+  .btn:disabled { opacity: .35; pointer-events: none; }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* Current track in the middle */
+  .np { display: flex; align-items: center; gap: 10px; max-width: min(520px, 50vw); height: 30px;
+    padding: 3px 12px 3px 3px; border-radius: 8px; transition: background .12s; opacity: 0;
+    transform: translateY(2px); transition: opacity .2s, transform .2s, background .12s; }
+  .np.show { opacity: 1; transform: none; }
+  .np:hover { background: var(--hover); }
+  .np img { width: 24px; height: 24px; border-radius: 4px; object-fit: cover; background: #333; flex: none; }
+  .np .txt { min-width: 0; display: flex; gap: 6px; align-items: baseline; white-space: nowrap; }
+  .np .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .np .artist { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+
+  /* Small equalizer bars while music is playing */
+  .eq { display: flex; gap: 2px; align-items: flex-end; height: 11px; flex: none; }
+  .eq i { width: 2px; background: var(--muted); border-radius: 1px; height: 3px; }
+  .np.playing .eq i { background: var(--accent); animation: eq 0.9s ease-in-out infinite; }
+  .np.playing .eq i:nth-child(2) { animation-delay: -.3s; }
+  .np.playing .eq i:nth-child(3) { animation-delay: -.6s; }
+  @keyframes eq { 0%, 100% { height: 3px; } 50% { height: 11px; } }
+  @media (prefers-reduced-motion: reduce) { .np.playing .eq i { animation: none; height: 8px; } }
+
+  .tools { display: flex; align-items: center; gap: 4px; padding: 0 8px; }
+  .timer { display: flex; align-items: center; gap: 4px; width: auto; padding: 0 7px; font-size: 12px;
+    font-variant-numeric: tabular-nums; }
+  .timer span:empty { display: none; }
+
+  /* Window buttons in Windows 11 style */
+  .dev { font-size: 10px; font-weight: 700; letter-spacing: .6px; color: #111; background: #fbbf24;
+    padding: 2px 5px; border-radius: 4px; }
+  .win { display: flex; }
+  .win button { width: 46px; height: 100%; border: 0; background: none; color: var(--text);
+    display: grid; place-items: center; transition: background .1s; }
+  .win button:hover { background: var(--hover); }
+  .win button.close:hover { background: #c42b1c; color: #fff; }
+  .win svg { width: 10px; height: 10px; }
+</style>
+</head>
+<body>
+<header data-tauri-drag-region>
+  <div class="left" data-tauri-drag-region>
+    <div class="brand" data-tauri-drag-region>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#ff5e62"/></linearGradient></defs>
+        <rect width="24" height="24" rx="6" fill="url(#g)"/>
+        <path d="M15.5 5.5v8.2a2.6 2.6 0 1 1-1.4-2.3V8.1l-4.6 1.1v6.1a2.6 2.6 0 1 1-1.4-2.3V7.9z" fill="#fff"/>
+      </svg>
+      <span data-tauri-drag-region>Tunes</span>
+      <span class="dev" id="dev" hidden data-i18n="dev">DEV</span>
+    </div>
+    <button class="btn" id="back" data-i18n="back">
+      <svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="btn" id="forward" data-i18n="forward">
+      <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="main" data-tauri-drag-region>
+    <div class="spacer" data-tauri-drag-region></div>
+
+    <div class="np" id="np">
+      <img id="np-art" alt="" />
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="txt"><span class="title" id="np-title"></span><span class="artist" id="np-artist"></span></div>
+    </div>
+
+    <div class="spacer" data-tauri-drag-region></div>
+
+    <div class="tools">
+      <button class="btn timer" id="sleep" data-i18n="sleep">
+        <svg viewBox="0 0 16 16"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span id="sleep-left"></span>
+      </button>
+      <button class="btn" id="pin" data-i18n="pin">
+        <svg viewBox="0 0 16 16"><path d="M9.8 1.8 14.2 6.2l-1.4.6-2.7 2.7-.3 3.1-1.2 1.2-2.4-2.4L3 14.6l-.6-.6 3.2-3.2-2.4-2.4 1.2-1.2 3.1-.3 2.7-2.7z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="win">
+    <button id="min" data-i18n="minimize"><svg viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button id="max"><svg viewBox="0 0 10 10" id="max-icon"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+    <button id="close" class="close" data-i18n="close"><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0 0 10" stroke="currentColor" stroke-width="1.1"/></svg></button>
+  </div>
+</header>
+
+<script>
+  const { invoke } = window.__TAURI__.core;
+  const { listen } = window.__TAURI__.event;
+  const win = window.__TAURI__.window.getCurrentWindow();
+  const $ = (id) => document.getElementById(id);
+
+  // ---- Texts (English by default, German if Windows is set to German; see src/i18n.rs)
+  const TEXT = {
+    en: {
+      dev: "Development build (cargo run), not the installed app",
+      back: "Back (Alt+←)",
+      forward: "Forward (Alt+→)",
+      sleep: "Sleep timer",
+      sleepActive: (min) => `Sleep timer: pauses in ${min} min`,
+      pin: "Keep on top",
+      unpin: "Don't keep on top",
+      minimize: "Minimize",
+      maximize: "Maximize",
+      restore: "Restore",
+      close: "Close (keeps playing in the tray)",
+      clickToToggle: "Click: play/pause",
+    },
+    de: {
+      dev: "Entwickler-Version (cargo run), nicht die installierte App",
+      back: "Zurück (Alt+←)",
+      forward: "Vor (Alt+→)",
+      sleep: "Schlaf-Timer",
+      sleepActive: (min) => `Schlaf-Timer: pausiert in ${min} min`,
+      pin: "Immer im Vordergrund",
+      unpin: "Nicht mehr im Vordergrund",
+      minimize: "Minimieren",
+      maximize: "Maximieren",
+      restore: "Verkleinern",
+      close: "Schließen (läuft im Tray weiter)",
+      clickToToggle: "Klicken: Play/Pause",
+    },
+  };
+  let t = TEXT.en;
+  const applyTexts = () =>
+    document.querySelectorAll("[data-i18n]").forEach((el) => (el.title = t[el.dataset.i18n]));
+  applyTexts();
+
+  // ---- Window buttons
+  $("min").onclick = () => win.minimize();
+  $("max").onclick = () => win.toggleMaximize();
+  $("close").onclick = () => win.close(); // only hides, music keeps playing
+
+  const MAX = '<rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/>';
+  const RESTORE = '<rect x=".5" y="2.5" width="7" height="7" fill="none" stroke="currentColor"/><path d="M2.5 2.5V.5h7v7h-2" fill="none" stroke="currentColor"/>';
+  let maximized = false;
+  const syncMax = async () => {
+    maximized = await win.isMaximized();
+    $("max-icon").innerHTML = maximized ? RESTORE : MAX;
+    $("max").title = maximized ? t.restore : t.maximize;
+  };
+  win.onResized(syncMax);
+  syncMax();
+
+  // ---- Navigation inside the player
+  $("back").onclick = () => invoke("player_cmd", { action: "back" });
+  $("forward").onclick = () => invoke("player_cmd", { action: "forward" });
+
+  // ---- Keep on top
+  let pinned = false;
+  $("pin").onclick = async () => {
+    pinned = !pinned;
+    await win.setAlwaysOnTop(pinned);
+    $("pin").classList.toggle("on", pinned);
+    $("pin").title = pinned ? t.unpin : t.pin;
+  };
+
+  // ---- Current track
+  const np = $("np");
+  np.onclick = () => invoke("player_cmd", { action: "toggle" });
+  let lastNow = null;
+  function showNow(now) {
+    lastNow = now;
+    const has = !!now?.title;
+    np.classList.toggle("show", has);
+    np.classList.toggle("playing", has && now.playing);
+    if (!has) return;
+    $("np-title").textContent = now.title;
+    $("np-artist").textContent = now.artist ?? "";
+    if (now.artwork && $("np-art").src !== now.artwork) $("np-art").src = now.artwork;
+    np.title = `${now.title}${now.artist ? " – " + now.artist : ""}\n${t.clickToToggle}`;
+  }
+  listen("now-playing", (e) => showNow(e.payload));
+
+  // ---- Sleep timer
+  let sleepUntil = null;
+  $("sleep").onclick = () => invoke("sleep_menu");
+  function showSleep() {
+    const left = sleepUntil ? Math.max(0, Math.ceil((sleepUntil - Date.now()) / 60000)) : 0;
+    $("sleep").classList.toggle("on", !!sleepUntil);
+    $("sleep-left").textContent = sleepUntil ? `${left} min` : "";
+    $("sleep").title = sleepUntil ? t.sleepActive(left) : t.sleep;
+  }
+  listen("sleep-timer", (e) => { sleepUntil = e.payload; showSleep(); });
+  setInterval(showSleep, 15000);
+
+  // ---- Back/forward only enabled when there is somewhere to go
+  function showNav(nav) {
+    $("back").disabled = !nav?.canGoBack;
+    $("forward").disabled = !nav?.canGoForward;
+  }
+  listen("nav-state", (e) => showNav(e.payload));
+
+  // ---- Initial state
+  invoke("get_state").then((s) => {
+    t = TEXT[s.lang] ?? TEXT.en;
+    document.documentElement.lang = s.lang;
+    applyTexts();
+    $("max").title = maximized ? t.restore : t.maximize;
+    $("pin").title = pinned ? t.unpin : t.pin;
+    showNow(s.now ?? lastNow);
+    showNav(s.nav);
+    sleepUntil = s.sleepUntil;
+    showSleep();
+    $("dev").hidden = !s.dev;
+  });
+
+  // Alt+←/→ also while the title bar has focus
+  addEventListener("keydown", (e) => {
+    if (e.altKey && e.key === "ArrowLeft") invoke("player_cmd", { action: "back" });
+    if (e.altKey && e.key === "ArrowRight") invoke("player_cmd", { action: "forward" });
+  });
+</script>
+</body>
+</html>

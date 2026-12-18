@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Tunes",
+  "version": "0.2.0",
+  "identifier": "dev.tunes.desktop",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    },
+    "withGlobalTauri": true
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "publisher": "Tunes",
+    "category": "Music",
+    "shortDescription": "Apple Music as a desktop app for Windows",
+    "longDescription": "Apple's web player in its own window with a custom title bar, media keys, tray, taskbar buttons and a sleep timer.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": [
+          "English",
+          "German"
+        ],
+        "displayLanguageSelector": false,
+        "startMenuFolder": "Tunes",
+        "installerIcon": "icons/icon.ico"
+      }
+    },
+    "copyright": "© 2026 KostasBest – MIT License. Not affiliated with Apple.",
+    "homepage": "https://github.com/KostasBest/tunes-desktop"
+  }
+}

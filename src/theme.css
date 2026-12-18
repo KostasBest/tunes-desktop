@@ -1,0 +1,21 @@
+/*
+ * Tunes theme: injected into music.apple.com.
+ * Apple's class names can change, so only robust tweaks live here.
+ * Add your own rules below and rebuild (cargo run).
+ */
+
+/* Accent color (buttons, progress bars). Apple uses --keyColor for it. */
+:root {
+  --keyColor: #ff5e62;
+  --keyColor-rgb: 255, 94, 98;
+}
+
+/* Slim dark scrollbars like in desktop apps */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #ffffff26; border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: #ffffff4d; background-clip: padding-box; }
+
+/* No text selection when clicking around (feels more like an app) */
+body { -webkit-user-select: none; user-select: none; }
+input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }

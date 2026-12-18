@@ -1,0 +1,10 @@
+/target
+/gen
+/node_modules
+
+# Never commit secrets or keys
+.env
+.env.*
+*.p8
+*.pem
+*.key

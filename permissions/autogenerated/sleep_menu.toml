@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sleep-menu"
+description = "Enables the sleep_menu command without any pre-configured scope."
+commands.allow = ["sleep_menu"]
+
+[[permission]]
+identifier = "deny-sleep-menu"
+description = "Denies the sleep_menu command without any pre-configured scope."
+commands.deny = ["sleep_menu"]

@@ -1,0 +1,5 @@
+# Einheitliche Zeilenenden im Repo (LF), unabhängig vom System
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.exe binary
