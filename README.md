@@ -109,6 +109,10 @@ Tunes reloads the player automatically after 10 s and continues playing. If that
 quit Tunes from the tray and start it again. If it keeps happening, please
 [report a bug](https://github.com/KostasBest/tunes-desktop/issues/new/choose).
 
+**Is there a Linux or macOS version?**
+Not for now – Tunes is Windows-only. On Linux, the system web view has no Widevine DRM, so
+Apple Music would only play 30-second previews. On macOS, Apple's own Music app already exists.
+
 **Why not just use the browser?**
 A browser tab has no taskbar buttons, no tray icon and no sleep timer, it gets lost between
 other tabs, and page changes are noticeably slower (see the table above).
